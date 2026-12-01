@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1% Mejor · Cuaderno Local</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ==========================================================================
+       Variables y estilos base (cuaderno cuadriculado minimalista en español)
+       ========================================================================== */
+    :root {
+      --paper-bg: #f8f7f4;
+      --card-bg: #ffffff;
+      --surface-subtle: #f3f2ee;a
+      --ink-primary: #171717;
+      --ink-secondary: #525252;
+      --ink-muted: #737373;
+      --line-border: #e5e5e0;
+      --line-strong: #d4d4ce;
+      --grid-minor: rgba(148, 163, 184, 0.14);
+      --grid-major: rgba(148, 163, 184, 0.24);
+      --done-bg: #ecfdf5;
+      --done-border: #a7f3d0;
+      --done-text: #047857;
+      --missed-bg: #fef2f2;
+      --missed-border: #fecaca;
+      --missed-text: #b91c1c;
+      --radius-card: 1.15rem;
+      --radius-control: 0.72rem;
+      --shadow-soft: 0 2px 12px rgba(15, 23, 42, 0.04);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--paper-bg);
+      color: var(--ink-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.grid-paper {
+      background-image:
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+      background-position: -1px -1px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       Contenedor general y tarjetas
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 0.85rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 1.75rem 1.35rem 4rem;
+        gap: 1.35rem;
+      }
+    }
+
+    .paper-card {
+      background: var(--card-bg);
+      border: 1px solid var(--line-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-soft);
+      padding: 1.1rem;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .paper-card {
+        padding: 1.5rem 1.65rem;
+      }
+    }
+
+    /* ==========================================================================
+       Banner de aviso
+       ========================================================================== */
+    .toast-banner {
+      border-radius: var(--radius-control);
+      padding: 0.72rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      line-height: 1.4;
+    }
+
+    .toast-info {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+      color: #292524;
+    }
+
+    .toast-success {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .toast-warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    /* ==========================================================================
+       Encabezado: saludo por hora/región y botones de cuenta
+       ========================================================================== */
+    .header-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    @media (min-width: 820px) {
+      .header-layout {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-border);
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .local-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #10b981;
+    }
+
+    .greeting-title {
+      margin: 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .greeting-sub {
+      margin: 0.35rem 0 0;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .account-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    @media (min-width: 820px) {
+      .account-controls {
+        width: auto;
+        min-width: 295px;
+      }
+    }
+
+    .account-primary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .account-secondary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ==========================================================================
+       Botones e inputs reutilizables
+       ========================================================================== */
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      border-radius: var(--radius-control);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 0.58rem 0.92rem;
+      min-height: 40px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ui-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .ui-btn-primary {
+      background: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    .ui-btn-primary:hover:not(:disabled) {
+      background: #2d2d2d;
+    }
+
+    .ui-btn-secondary {
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-color: var(--line-strong);
+    }
+
+    .ui-btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .ui-btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      border-color: var(--line-border);
+      font-size: 0.78rem;
+      padding: 0.42rem 0.72rem;
+      min-height: 34px;
+    }
+
+    .ui-btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+    }
+
+    .ui-btn-danger-ghost {
+      background: transparent;
+      color: #b91c1c;
+      border-color: #fecaca;
+      font-size: 0.78rem;
+      padding: 0.42rem 0.72rem;
+      min-height: 34px;
+    }
+
+    .ui-btn-danger-ghost:hover:not(:disabled) {
+      background: #fef2f2;
+    }
+
+    .ui-input,
+    .ui-select {
+      width: 100%;
+      min-height: 40px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 0.55rem 0.78rem;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ui-input:focus,
+    .ui-select:focus {
+      background: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       Secciones del cuaderno
+       ========================================================================== */
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .section-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .section-subtitle {
+      margin: 0.2rem 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .month-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .add-habit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .add-habit-form {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    /* Resumen de métricas */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-border);
+      border-radius: 0.85rem;
+      padding: 0.72rem 0.85rem;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      margin-top: 0.2rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .stat-value-done {
+      color: var(--done-text);
+    }
+
+    .stat-value-missed {
+      color: var(--missed-text);
+    }
+
+    /* ==========================================================================
+       Matriz mensual de hábitos
+       ========================================================================== */
+    .matrix-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line-border);
+      border-radius: 0.85rem;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .habit-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.82rem;
+    }
+
+    .habit-table th,
+    .habit-table td {
+      border-bottom: 1px solid var(--line-border);
+      border-right: 1px solid #f0efe9;
+      padding: 0.36rem;
+      text-align: center;
+    }
+
+    .habit-table th:last-child,
+    .habit-table td:last-child {
+      border-right: none;
+    }
+
+    .habit-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      font-size: 0.72rem;
+      padding: 0.5rem 0.25rem;
+    }
+
+    .habit-table th.col-habit,
+    .habit-table td.col-habit {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #ffffff;
+      text-align: left;
+      min-width: 175px;
+      max-width: 220px;
+      padding: 0.45rem 0.65rem;
+      border-right: 1px solid var(--line-strong);
+    }
+
+    .habit-table thead th.col-habit {
+      z-index: 4;
+      background: var(--surface-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.68rem;
+    }
+
+    .habit-table th.is-today {
+      background: var(--ink-primary) !important;
+      color: #ffffff !important;
+    }
+
+    .habit-row-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .habit-name-text {
+      font-weight: 500;
+      color: var(--ink-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .delete-habit-btn {
+      border: none;
+      background: transparent;
+      color: #a3a3a3;
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 0.2rem 0.32rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-habit-btn:hover {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .mark-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 0.45rem;
+      border: 1px solid #e4e4df;
+      background: #fafaf8;
+      color: #a3a3a3;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .mark-btn:hover {
+      border-color: #a3a3a3;
+      transform: scale(1.04);
+    }
+
+    .mark-done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+      color: var(--done-text);
+    }
+
+    .mark-missed {
+      background: var(--missed-bg);
+      border-color: var(--missed-border);
+      color: var(--missed-text);
+    }
+
+    .mark-today-ring {
+      box-shadow: inset 0 0 0 1.5px var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       Secciones inferiores: Sueño y Estado de Ánimo
+       ========================================================================== */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 900px) {
+      .two-col-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.35rem;
+      }
+    }
+
+    .quick-log-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .summary-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.72rem;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      min-height: 40px;
+    }
+
+    .chart-frame {
+      width: 100%;
+      border: 1px solid var(--line-border);
+      border-radius: 0.85rem;
+      background: #fcfcfa;
+      padding: 0.5rem;
+    }
+
+    .tracker-canvas {
+      display: block;
+      width: 100%;
+      height: 215px;
+    }
+
+    /* ==========================================================================
+       Ventanas modales y selectores emergentes
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid var(--line-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-modal);
+      padding: 1.3rem 1.35rem;
+    }
+
+    .setup-panel {
+      max-width: 580px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-title {
+      margin: 0.25rem 0 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .modal-close {
+      border: 1px solid var(--line-border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #e5e5e0;
+      color: var(--ink-primary);
+    }
+
+    .field-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .privacy-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-border);
+      border-radius: 0.85rem;
+      padding: 0.8rem 0.9rem;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+      margin-bottom: 1rem;
+    }
+
+    .privacy-box strong {
+      color: var(--ink-primary);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    /* Lista de cuentas en modal */
+    .accounts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .account-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.8rem;
+      border: 1px solid var(--line-strong);
+      background: #ffffff;
+      color: var(--ink-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .account-option-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .account-option-btn.is-active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .account-option-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .account-option-meta {
+      font-size: 0.74rem;
+      opacity: 0.75;
+    }
+
+    /* Cuadrícula de días y meses */
+    .picker-grid-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.38rem;
+      margin-top: 0.5rem;
+    }
+
+    .picker-grid-months {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+
+    .picker-cell-btn {
+      min-height: 38px;
+      border-radius: 0.6rem;
+      border: 1px solid var(--line-border);
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .picker-cell-btn:hover {
+      border-color: var(--ink-primary);
+      background: #ffffff;
+    }
+
+    .picker-cell-btn.is-selected {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .mood-choices {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.45rem;
+    }
+
+    .mood-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      padding: 0.55rem 0.25rem;
+      border-radius: 0.7rem;
+      border: 1px solid var(--line-border);
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mood-choice-btn.is-selected {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    /* Ventana de configuración inicial: 100 hábitos + opciones */
+    .setup-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .setup-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .setup-link-actions {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .setup-mini-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .setup-mini-link:hover {
+      color: var(--ink-primary);
+    }
+
+    .habits-catalog-box {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--line-border);
+      background: var(--surface-subtle);
+      border-radius: 0.8rem;
+      padding: 0.55rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    @media (min-width: 520px) {
+      .habits-catalog-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .catalog-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.55rem;
+      border-radius: 0.55rem;
+      background: #ffffff;
+      border: 1px solid #ecece6;
+      font-size: 0.8rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .catalog-item:hover {
+      border-color: #a3a3a3;
+    }
+
+    .catalog-item input[type="checkbox"] {
+      accent-color: var(--ink-primary);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .custom-setup-row {
+      display: flex;
+      gap: 0.45rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .custom-tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .custom-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--ink-primary);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .custom-tag button {
+      border: none;
+      background: transparent;
+      color: #e5e5e5;
+      font-size: 0.82rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .setup-section-box {
+      border-top: 1px solid var(--line-border);
+      padding-top: 0.85rem;
+      margin-top: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .setup-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .setup-switch-row input[type="checkbox"] {
+      accent-color: var(--ink-primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .share-preview-box {
+      white-space: pre-wrap;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-border);
+      border-radius: 0.85rem;
+      padding: 0.85rem;
+      font-size: 0.8rem;
+      color: var(--ink-primary);
+      line-height: 1.5;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="grid-paper">
+  <div class="app-shell">
+    <!-- Aviso de estado o feedback -->
+    <div id="status-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Encabezado principal -->
+    <header class="paper-card">
+      <div class="header-layout">
+        <div>
+          <div class="meta-row">
+            <span class="local-pill">
+              <span class="local-dot"></span>
+              Solo en este dispositivo · Sin nube
+            </span>
+            <span id="region-clock-label" class="tabular-nums"></span>
+          </div>
+          <h1 id="greeting-heading" class="greeting-title"></h1>
+          <p id="encouragement-text" class="greeting-sub hidden"></p>
+        </div>
+
+        <div class="account-controls">
+          <div class="account-primary-row">
+            <button id="btn-open-accounts-modal" type="button" class="ui-btn ui-btn-secondary">
+              <span id="active-account-btn-label">Sin cuenta</span>
+              <span>▾</span>
+            </button>
+            <button id="btn-open-create-account" type="button" class="ui-btn ui-btn-primary">
+              Nueva cuenta
+            </button>
+          </div>
+          <div class="account-secondary-row">
+            <button id="btn-open-setup-current" type="button" class="ui-btn ui-btn-ghost">
+              Configurar
+            </button>
+            <button id="btn-open-share-modal" type="button" class="ui-btn ui-btn-ghost">
+              Compartir
+            </button>
+            <button id="btn-open-privacy-info" type="button" class="ui-btn ui-btn-ghost">
+              Privacidad
+            </button>
+            <button id="btn-delete-account" type="button" class="ui-btn ui-btn-danger-ghost">
+              Borrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Calendario mensual de hábitos -->
+    <section class="paper-card" aria-labelledby="month-section-title">
+      <div class="section-head">
+        <div>
+          <h2 id="month-section-title" class="section-title"></h2>
+          <p class="section-subtitle">Tocá cada día para marcar ✓, ✕ o vaciar.</p>
+        </div>
+        <div class="month-actions">
+          <button id="btn-open-month-picker" type="button" class="ui-btn ui-btn-secondary">
+            Cambiar mes
+          </button>
+          <button id="btn-jump-today" type="button" class="ui-btn ui-btn-ghost">
+            Hoy
+          </button>
+        </div>
+      </div>
+
+      <form id="add-habit-form" class="add-habit-form">
+        <input
+          id="new-habit-input"
+          type="text"
+          maxlength="52"
+          placeholder="Nuevo hábito diario (ej: Leer 15 min, Caminar, Tomar agua)..."
+          class="ui-input"
+        />
+        <button type="submit" class="ui-btn ui-btn-primary">Agregar</button>
+      </form>
+
+      <div class="stats-grid tabular-nums">
+        <div class="stat-box">
+          <div class="stat-label">Hechos</div>
+          <div id="stat-completed" class="stat-value stat-value-done">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">No cumplidos</div>
+          <div id="stat-missed" class="stat-value stat-value-missed">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Constancia</div>
+          <div id="stat-rate" class="stat-value">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Hábitos</div>
+          <div id="stat-habits-count" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <div class="matrix-scroll">
+        <table id="habits-matrix" class="habit-table"></table>
+      </div>
+    </section>
+
+    <!-- Sueño y Estado de Ánimo -->
+    <section class="two-col-grid">
+      <div class="paper-card">
+        <div class="section-head" style="margin-bottom:0.75rem;">
+          <div>
+            <h2 class="section-title">Horas de sueño</h2>
+            <p class="section-subtitle">Registro diario en horas (0 a 14 h).</p>
+          </div>
+          <button id="btn-open-sleep-modal" type="button" class="ui-btn ui-btn-secondary">
+            Registrar sueño
+          </button>
+        </div>
+
+        <div class="quick-log-row tabular-nums">
+          <span id="sleep-summary-chip" class="summary-chip">Sin registros este mes</span>
+        </div>
+
+        <div class="chart-frame">
+          <canvas id="sleep-chart" class="tracker-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="paper-card">
+        <div class="section-head" style="margin-bottom:0.75rem;">
+          <div>
+            <h2 class="section-title">Estado de ánimo</h2>
+            <p class="section-subtitle">Seguimiento emocional del mes.</p>
+          </div>
+          <button id="btn-open-mood-modal" type="button" class="ui-btn ui-btn-secondary">
+            Registrar ánimo
+          </button>
+        </div>
+
+        <div class="quick-log-row tabular-nums">
+          <span id="mood-summary-chip" class="summary-chip">Sin registros este mes</span>
+        </div>
+
+        <div class="chart-frame">
+          <canvas id="mood-chart" class="tracker-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Seleccionar cuenta local -->
+  <div id="accounts-list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accounts-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Cuentas en este dispositivo</span>
+          <h3 id="accounts-modal-title" class="modal-title">Elegí una cuenta</h3>
+        </div>
+        <button id="btn-close-accounts-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="accounts-list-container" class="accounts-list"></div>
+      <div class="modal-footer">
+        <button id="btn-accounts-modal-new" type="button" class="ui-btn ui-btn-primary">
+          + Crear otra cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Crear cuenta local -->
+  <div id="create-account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-account-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Almacenamiento local</span>
+          <h3 id="create-account-title" class="modal-title">Crear cuenta local</h3>
+        </div>
+        <button id="btn-close-create-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="privacy-box">
+        <strong>Solo en tu dispositivo:</strong> Esta cuenta no se guarda en la nube ni en servidores externos. Queda almacenada únicamente en el navegador de este teléfono o computadora, y podés crear varias cuentas.
+      </div>
+
+      <form id="create-account-form">
+        <div class="field-group">
+          <label for="username-input" class="field-label">Nombre de usuario</label>
+          <input
+            id="username-input"
+            type="text"
+            maxlength="28"
+            required
+            placeholder="Ej: Lucas, Sofi, Mateo..."
+            class="ui-input"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="account-goal-input" class="field-label">Enfoque del cuaderno (opcional)</label>
+          <input
+            id="account-goal-input"
+            type="text"
+            maxlength="45"
+            placeholder="1% mejor cada día"
+            class="ui-input"
+          />
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-create-modal" type="button" class="ui-btn ui-btn-secondary">Cancelar</button>
+          <button type="submit" class="ui-btn ui-btn-primary">Crear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Configuremos tu experiencia (100 hábitos + opciones) -->
+  <div id="experience-setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+    <div class="modal-panel setup-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Configuración local</span>
+          <h3 id="setup-modal-title" class="modal-title">Configuremos tu experiencia</h3>
+        </div>
+        <button id="btn-close-setup-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <p class="section-subtitle" style="margin-bottom:0.7rem;">
+        Elegí qué hábitos querés poner de los <strong>100 predeterminados</strong> o creá los tuyos propios.
+      </p>
+
+      <div class="setup-toolbar">
+        <span id="setup-selected-count" class="setup-counter tabular-nums">0 seleccionados</span>
+        <div class="setup-link-actions">
+          <button id="btn-setup-select-first10" type="button" class="setup-mini-link">Elegir 10 básicos</button>
+          <button id="btn-setup-clear-all" type="button" class="setup-mini-link">Limpiar</button>
+        </div>
+      </div>
+
+      <div id="habits-catalog-container" class="habits-catalog-box"></div>
+
+      <label for="setup-custom-habit-input" class="field-label">O creá un hábito propio</label>
+      <div class="custom-setup-row">
+        <input
+          id="setup-custom-habit-input"
+          type="text"
+          maxlength="48"
+          placeholder="Ej: Estirar 10 min antes de dormir..."
+          class="ui-input"
+        />
+        <button id="btn-setup-add-custom" type="button" class="ui-btn ui-btn-secondary">Crear</button>
+      </div>
+      <div id="setup-custom-tags" class="custom-tags-list"></div>
+
+      <div class="setup-section-box">
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="setup-cycle-select" class="field-label">Modo de marcado al tocar un día</label>
+          <select id="setup-cycle-select" class="ui-select">
+            <option value="three">Hecho (✓) → No cumplido (✕) → Vacío</option>
+            <option value="two">Hecho (✓) → Vacío</option>
+          </select>
+        </div>
+
+        <label class="setup-switch-row">
+          <span>Mostrar mensaje de ánimo debajo del saludo</span>
+          <input id="setup-show-encouragement" type="checkbox" checked />
+        </label>
+
+        <label class="setup-switch-row">
+          <span>Resaltar el día de hoy en el calendario</span>
+          <input id="setup-highlight-today" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-save-experience-setup" type="button" class="ui-btn ui-btn-primary">
+          Guardar experiencia
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cambiar mes y año -->
+  <div id="month-picker-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="month-picker-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Calendario</span>
+          <h3 id="month-picker-title" class="modal-title">Elegir mes y año</h3>
+        </div>
+        <button id="btn-close-month-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="picker-year-input" class="field-label">Año</label>
+        <input id="picker-year-input" type="number" min="2020" max="2099" class="ui-input tabular-nums" />
+      </div>
+
+      <span class="field-label">Mes</span>
+      <div id="month-picker-grid" class="picker-grid-months"></div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-month-modal" type="button" class="ui-btn ui-btn-secondary">Cancelar</button>
+        <button id="btn-apply-month-modal" type="button" class="ui-btn ui-btn-primary">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Registrar horas de sueño -->
+  <div id="sleep-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sleep-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Registro diario</span>
+          <h3 id="sleep-modal-title" class="modal-title">Horas de sueño</h3>
+        </div>
+        <button id="btn-close-sleep-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <span class="field-label">Elegí el día</span>
+      <div id="sleep-day-grid" class="picker-grid-days"></div>
+
+      <div class="field-group" style="margin-top:0.9rem;">
+        <label for="sleep-hours-input" class="field-label">Horas dormidas (0 a 14)</label>
+        <input
+          id="sleep-hours-input"
+          type="number"
+          step="0.5"
+          min="0"
+          max="14"
+          placeholder="7.5"
+          class="ui-input tabular-nums"
+        />
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-clear-sleep-day" type="button" class="ui-btn ui-btn-ghost">Borrar día</button>
+        <button id="btn-save-sleep-day" type="button" class="ui-btn ui-btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Registrar estado de ánimo -->
+  <div id="mood-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mood-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Registro diario</span>
+          <h3 id="mood-modal-title" class="modal-title">Estado de ánimo</h3>
+        </div>
+        <button id="btn-close-mood-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <span class="field-label">Elegí el día</span>
+      <div id="mood-day-grid" class="picker-grid-days"></div>
+
+      <span class="field-label" style="margin-top:0.9rem;">¿Cómo te sentiste?</span>
+      <div id="mood-choices-grid" class="mood-choices"></div>
+
+      <div class="modal-footer">
+        <button id="btn-clear-mood-day" type="button" class="ui-btn ui-btn-ghost">Borrar día</button>
+        <button id="btn-save-mood-day" type="button" class="ui-btn ui-btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Compartir progreso de hábitos -->
+  <div id="share-progress-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Compartir avance</span>
+          <h3 id="share-modal-title" class="modal-title">¿Cómo van tus hábitos?</h3>
+        </div>
+        <button id="btn-close-share-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <pre id="share-preview-text" class="share-preview-box tabular-nums"></pre>
+
+      <div class="modal-footer">
+        <button id="btn-copy-share-text" type="button" class="ui-btn ui-btn-secondary">Copiar texto</button>
+        <button id="btn-native-share" type="button" class="ui-btn ui-btn-primary">Compartir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Privacidad local -->
+  <div id="privacy-info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="local-pill">Privacidad</span>
+          <h3 id="privacy-modal-title" class="modal-title">Tus datos son solo tuyos</h3>
+        </div>
+        <button id="btn-close-privacy-modal" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="privacy-box" style="margin-bottom:0;">
+        Todo lo que anotás en esta web —cuentas locales, hábitos, marcas diarias, sueño y estado de ánimo— se guarda exclusivamente en el almacenamiento local de este dispositivo. No se envía información a la nube ni a servidores remotos.
+      </div>
+      <div class="modal-footer">
+        <button id="btn-ok-privacy-modal" type="button" class="ui-btn ui-btn-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       Constantes, 100 hábitos predeterminados y más de 40 oraciones de ánimo
+       ======================================================================== */
+    const STORAGE_KEY = 'one_percent_better_local_db_v2';
+
+    const DEFAULT_HABITS = [
+      'Despertar temprano',
+      'Acostarme a horario',
+      'Dormir 7–8 horas',
+      'No mirar el celular al despertar',
+      'Dejar el celular fuera de la cama',
+      'Tender la cama',
+      'Tomar un vaso de agua al despertar',
+      'Tomar 2 litros de agua',
+      'Desayunar con calma',
+      'Comer fruta o verdura',
+      'Comer saludable',
+      'Evitar ultraprocesados',
+      'Evitar bebidas azucaradas',
+      'No comer tarde por la noche',
+      'Caminar 8.000 pasos',
+      'Caminar 10.000 pasos',
+      'Salir a tomar aire o sol',
+      'Entrenar fuerza o gimnasio',
+      'Hacer cardio o correr',
+      'Estirar el cuerpo 10 minutos',
+      'Hacer yoga o movilidad',
+      'Hacer plancha o abdomen',
+      'Subir escaleras en vez de ascensor',
+      'Tomar descanso activo cada hora',
+      'Cuidar la postura al sentarme',
+      'Leer 15 minutos',
+      'Leer 10 páginas',
+      'Estudiar o repasar un tema',
+      'Avanzar en mi proyecto personal',
+      'Planificar el día por la mañana',
+      'Definir 3 prioridades del día',
+      'Revisar pendientes del día',
+      'Trabajar en bloque sin distracciones',
+      'Evitar procrastinar',
+      'Limitar redes sociales',
+      'Menos de 2 horas de pantalla recreativa',
+      'Modo no molestar en horarios clave',
+      'Practicar gratitud (3 cosas)',
+      'Escribir un breve diario',
+      'Meditar o respirar 5 minutos',
+      'Hacer una pausa sin pantallas',
+      'Practicar paciencia',
+      'Hablarme con amabilidad',
+      'Aceptar lo que no controlo',
+      'Ordenar mi escritorio o mesa',
+      'Ordenar mi habitación',
+      'Lavar los platos al terminar',
+      'Hacer una limpieza rápida de 10 min',
+      'Sacar la basura o reciclar',
+      'Preparar la ropa para mañana',
+      'Preparar la mochila o bolso',
+      'Preparar el almuerzo o merienda',
+      'Revisar gastos del día',
+      'Anotar compras o movimientos',
+      'Evitar compras impulsivas',
+      'Cocinar en casa',
+      'Hacer un café o mate sin apuro',
+      'Escuchar un pódcast educativo',
+      'Escuchar música que me motive',
+      'Practicar un idioma',
+      'Tocar un instrumento o cantar',
+      'Dibujar, escribir o crear algo',
+      'Aprender un dato o palabra nueva',
+      'Resolver un acertijo o lectura crítica',
+      'Saludar con buena energía',
+      'Escuchar con atención plena',
+      'Escribirle a un amigo o familiar',
+      'Hacer un cumplido sincero',
+      'Ayudar a alguien en algo pequeño',
+      'Mantener una conversación sin celular',
+      'Cuidar mi tono al responder',
+      'Ducharse con agua tibia o fría',
+      'Lavarse los dientes al despertar y dormir',
+      'Usar hilo dental',
+      'Cuidar mi piel / protector solar',
+      'Peinarme o arreglarme',
+      'Usar gotas o descansar la vista',
+      'Hacer gárgaras o cuidar la garganta',
+      'Cuidar las uñas y manos',
+      'Ventilar la habitación',
+      'Regar plantas o cuidar el entorno',
+      'Hacer respaldo o limpiar archivos',
+      'Revisar el calendario semanal',
+      'Cerrar pendientes antes de dormir',
+      'Bajar las luces de noche',
+      'Leer en papel antes de dormir',
+      'Hacer respiración 4-7-8 al acostarme',
+      'No revisar notificaciones de noche',
+      'Cumplir mi hora límite de estudio',
+      'Cumplir mi hora límite de trabajo',
+      'Hacer 20 flexiones o sentadillas',
+      'Salir a caminar después de comer',
+      'Tomar una infusión relajante',
+      'Practicar puntería o coordinación',
+      'Ordenar fotos o notas del teléfono',
+      'Repasar metas del mes',
+      'Celebrar un pequeño avance del día',
+      'Evaluar cómo estuve hoy',
+      'Dormir sin tele encendida',
+      'Empezar de nuevo sin culpa',
+    ];
+
+    const ENCOURAGEMENT_PHRASES = [
+      '¡Vas muy bien, {name}! Cada pequeño paso suma.',
+      'Un día a la vez, {name}: la constancia pesa más que la prisa.',
+      'Hoy es una buena oportunidad para avanzar un 1%, {name}.',
+      'No necesitás hacerlo perfecto, {name}; solo seguir apareciendo.',
+      'Tu yo del futuro va a agradecer lo que hacés hoy, {name}.',
+      'Pequeñas decisiones repetidas cambian el rumbo, {name}.',
+      'Respira hondo y elegí tu siguiente buen hábito, {name}.',
+      'Cada marca cuenta una historia de compromiso, {name}.',
+      'Si ayer costó, hoy podés volver a empezar con calma, {name}.',
+      'La disciplina amable también es disciplina, {name}.',
+      'Construir buenos hábitos es cuidar tu energía, {name}.',
+      'Un buen hábito a la vez ya es movimiento real, {name}.',
+      'Seguí firme con lo simple, {name}; ahí está la fuerza.',
+      'Hoy podés cumplir aunque sea con lo mínimo previsto, {name}.',
+      'Avanzar despacio sigue siendo avanzar, {name}.',
+      'Cada día te da una página limpia para intentar de nuevo, {name}.',
+      'Tu ritmo es válido mientras sigas caminando, {name}.',
+      'Mantené el foco en el próximo paso, {name}.',
+      'Lo que repetís todos los días se vuelve parte de vos, {name}.',
+      'Celebrá los avances chicos, {name}; sostienen los grandes.',
+      'No hace falta correr para llegar lejos, {name}.',
+      'Hoy tenés una nueva chance de cuidarte mejor, {name}.',
+      'La claridad llega cuando ordenás lo que hacés cada día, {name}.',
+      'Seguí sumando días buenos, {name}.',
+      'Confiá en el proceso diario, {name}.',
+      'Cada hábito cumplido es un voto a favor de tu meta, {name}.',
+      'Mantené la calma y seguí adelante, {name}.',
+      'Hoy vale la pena dar un paso más, {name}.',
+      'Tu constancia está tomando forma, {name}.',
+      'Hacé espacio para lo que de verdad te importa, {name}.',
+      'Un buen cierre de día empieza con decisiones simples, {name}.',
+      'No te exijas perfección, pedite continuidad, {name}.',
+      'Cada gesto de cuidado cuenta, {name}.',
+      'Hoy es un buen día para cumplir tu palabra con vos mismo, {name}.',
+      'Seguí construyendo tu rutina con paciencia, {name}.',
+      'Los cambios firmes se notan con el tiempo, {name}.',
+      'Elegí lo que te acerca a estar mejor, {name}.',
+      'Vas construyendo algo sólido, {name}.',
+      'Un paso chiquito hoy evita un gran arrepentimiento mañana, {name}.',
+      'Seguí adelante sin perder tu calma, {name}.',
+      'Cada día suma experiencia y enfoque, {name}.',
+      'Ya diste el primer paso al revisar tu cuaderno, {name}.',
+      'Mantené el impulso, {name}; lo estás haciendo bien.',
+      'Hoy podés hacer algo que te deje tranquilo al acostarte, {name}.',
+    ];
+
+    const MONTH_NAMES_ES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+    ];
+
+    const MOOD_LEVELS = [
+      { value: 1, label: 'Triste', emoji: '😔' },
+      { value: 2, label: 'Cansado', emoji: '😴' },
+      { value: 3, label: 'Neutral', emoji: '😐' },
+      { value: 4, label: 'Bien', emoji: '🙂' },
+      { value: 5, label: 'Feliz', emoji: '😄' },
+    ];
+
+    /* ========================================================================
+       Estado en memoria
+       ======================================================================== */
+    let db = loadDatabase();
+    let activeMonthKey = getCurrentMonthKey();
+    let selectedSleepDay = getCurrentDayOfMonth();
+    let selectedMoodDay = getCurrentDayOfMonth();
+    let selectedMoodValue = 4;
+    let tempMonthNumber = Number(activeMonthKey.split('-')[1]) || 12;
+    let setupAccountId = null;
+    let setupSelectedDefaults = new Set();
+    let setupCustomHabits = [];
+    let bannerTimeout = null;
+
+    /* ========================================================================
+       Persistencia local segura (localStorage)
+       ======================================================================== */
+    function getDefaultSettings() {
+      return {
+        markCycle: 'three',
+        showEncouragement: true,
+        highlightToday: true,
+      };
+    }
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return { activeAccountId: null, accounts: {} };
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || typeof parsed.accounts !== 'object') {
+          return { activeAccountId: null, accounts: {} };
+        }
+        return {
+          activeAccountId: parsed.activeAccountId || null,
+          accounts: parsed.accounts,
+        };
+      } catch (err) {
+        console.error('Error al leer almacenamiento local:', err);
+        return { activeAccountId: null, accounts: {} };
+      }
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (err) {
+        console.error('Error al guardar en almacenamiento local:', err);
+        showBanner('No se pudo guardar en el dispositivo (revisá el espacio del navegador).', 'warn');
+      }
+    }
+
+    function getActiveAccount() {
+      if (!db.activeAccountId) return null;
+      return db.accounts[db.activeAccountId] || null;
+    }
+
+    function ensureMonthData(account, monthKey) {
+      if (!account.months) account.months = {};
+      if (!account.settings) account.settings = getDefaultSettings();
+      const baseHabits = Array.isArray(account.defaultHabits) ? account.defaultHabits : [];
+
+      if (!account.months[monthKey]) {
+        account.months[monthKey] = {
+          habits: baseHabits.map((name, idx) => ({
+            id: `h_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            name,
+          })),
+          marks: {},
+          sleep: {},
+          mood: {},
+        };
+      }
+      return account.months[monthKey];
+    }
+
+    function getPreviewMonthData() {
+      const sampleHabits = [
+        'Despertar temprano',
+        'Leer 15 minutos',
+        'Comer saludable',
+        'Caminar 8.000 pasos',
+        'Tomar 2 litros de agua',
+        'Estirar el cuerpo 10 minutos',
+        'Limitar redes sociales',
+        'Ordenar mi escritorio o mesa',
+      ];
+      const marks = {};
+      sampleHabits.forEach((name, idx) => {
+        marks[`demo_${idx}`] = {
+          1: idx % 4 === 3 ? 'missed' : 'done',
+          2: idx % 5 === 2 ? 'missed' : 'done',
+          3: idx % 6 === 4 ? 'missed' : 'done',
+        };
+      });
+
+      return {
+        habits: sampleHabits.map((name, idx) => ({ id: `demo_${idx}`, name })),
+        marks,
+        sleep: { 1: 7.5, 2: 6.5, 3: 8.0 },
+        mood: { 1: 3, 2: 4, 3: 5 },
+      };
+    }
+
+    /* ========================================================================
+       Detección de hora, región y generación de saludos / frases
+       ======================================================================== */
+    function detectEnvironmentInfo() {
+      const now = new Date();
+      const hour = now.getHours();
+      let timeZone = 'Local';
+      try {
+        timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
+      } catch (_) {
+        timeZone = 'Local';
+      }
+
+      const locale = navigator.language || 'es';
+      const regionCode = (locale.split('-')[1] || '').toUpperCase();
+      let regionLabel = '';
+      try {
+        if (regionCode && typeof Intl.DisplayNames === 'function') {
+          const dn = new Intl.DisplayNames(['es'], { type: 'region' });
+          regionLabel = dn.of(regionCode) || '';
+        }
+      } catch (_) {
+        regionLabel = '';
+      }
+
+      const formattedTime = now.toLocaleTimeString('es', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      const zoneShort = timeZone.includes('/') ? timeZone.split('/').pop().replaceAll('_', ' ') : timeZone;
+      const metaText = [regionLabel, zoneShort, formattedTime].filter(Boolean).join(' · ');
+
+      return { hour, metaText };
+    }
+
+    function buildGreeting(username, hour) {
+      let period = 'día';
+      if (hour >= 5 && hour < 12) {
+        period = 'mañana';
+      } else if (hour >= 12 && hour < 19) {
+        period = 'tarde';
+      } else {
+        period = 'noche';
+      }
+
+      if (!username) {
+        if (period === 'mañana') return '¡Buenos días! Explorá tu cuaderno local';
+        if (period === 'tarde') return '¡Hola! ¿Cómo va tu tarde? Explorá tu cuaderno';
+        return '¡Buenas noches! Explorá tu cuaderno local';
+      }
+
+      if (period === 'mañana') return `Buenos días, ${username}`;
+      if (period === 'tarde') return `¿Cómo va tu tarde, ${username}?`;
+      return `¿Cómo va tu noche, ${username}?`;
+    }
+
+    function buildEncouragement(username, stats) {
+      const seed =
+        (username || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) +
+        stats.completed * 7 +
+        getCurrentDayOfMonth();
+      const template = ENCOURAGEMENT_PHRASES[seed % ENCOURAGEMENT_PHRASES.length];
+      return template.replaceAll('{name}', username);
+    }
+
+    /* ========================================================================
+       Utilidades de fecha y métricas
+       ======================================================================== */
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getCurrentDayOfMonth() {
+      return new Date().getDate();
+    }
+
+    function getDaysInMonth(monthKey) {
+      const [yStr, mStr] = monthKey.split('-');
+      const year = Number(yStr);
+      const monthIndex = Number(mStr);
+      if (!year || !monthIndex) return 30;
+      return new Date(year, monthIndex, 0).getDate();
+    }
+
+    function formatMonthTitle(monthKey, goalText) {
+      const [yStr, mStr] = monthKey.split('-');
+      const monthName = MONTH_NAMES_ES[Number(mStr) - 1] || 'Mes';
+      const goal = (goalText || '1% mejor cada día').trim();
+      return `${monthName} ${yStr} · ${goal}`;
+    }
+
+    function computeMonthStats(monthData) {
+      let completed = 0;
+      let missed = 0;
+      const marks = monthData.marks || {};
+
+      Object.keys(marks).forEach((habitId) => {
+        const dayMap = marks[habitId] || {};
+        Object.keys(dayMap).forEach((day) => {
+          if (dayMap[day] === 'done') completed += 1;
+          else if (dayMap[day] === 'missed') missed += 1;
+        });
+      });
+
+      const totalMarks = completed + missed;
+      const rate = totalMarks > 0 ? Math.round((completed / totalMarks) * 100) : 0;
+
+      return {
+        completed,
+        missed,
+        totalMarks,
+        rate,
+        habitsCount: (monthData.habits || []).length,
+      };
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('status-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.className = 'toast-banner';
+      if (type === 'success') banner.classList.add('toast-success');
+      else if (type === 'warn') banner.classList.add('toast-warn');
+      else banner.classList.add('toast-info');
+
+      if (bannerTimeout) clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4200);
+    }
+
+    function toggleModal(modalId, open) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      if (open) el.classList.add('is-open');
+      else el.classList.remove('is-open');
+    }
+
+    /* ========================================================================
+       Gestión de cuentas locales y configuración inicial (100 hábitos)
+       ======================================================================== */
+    function requireAccountOrPrompt(actionDescription) {
+      const active = getActiveAccount();
+      if (active) return active;
+      showBanner(
+        `Creá una cuenta local para ${actionDescription}. Tus datos se guardan solo en este dispositivo.`,
+        'warn'
+      );
+      toggleModal('create-account-modal', true);
+      setTimeout(() => {
+        const input = document.getElementById('username-input');
+        if (input) input.focus();
+      }, 60);
+      return null;
+    }
+
+    function createLocalAccount(username, goalText) {
+      const cleanName = (username || '').trim();
+      if (!cleanName) return;
+
+      const id = `acc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const cleanGoal = (goalText || '1% mejor cada día').trim();
+
+      db.accounts[id] = {
+        id,
+        username: cleanName,
+        goal: cleanGoal,
+        createdAt: new Date().toISOString(),
+        defaultHabits: [],
+        settings: getDefaultSettings(),
+        months: {},
+      };
+
+      db.activeAccountId = id;
+      saveDatabase();
+      renderAll();
+      openExperienceSetupModal(id);
+    }
+
+    function openExperienceSetupModal(accountId) {
+      const acc = accountId ? db.accounts[accountId] : requireAccountOrPrompt('configurar tu experiencia');
+      if (!acc) return;
+
+      setupAccountId = acc.id;
+      const existingHabits = Array.isArray(acc.defaultHabits) ? acc.defaultHabits : [];
+      setupSelectedDefaults = new Set(existingHabits.filter((h) => DEFAULT_HABITS.includes(h)));
+      setupCustomHabits = existingHabits.filter((h) => !DEFAULT_HABITS.includes(h));
+
+      const settings = { ...getDefaultSettings(), ...(acc.settings || {}) };
+      document.getElementById('setup-cycle-select').value = settings.markCycle;
+      document.getElementById('setup-show-encouragement').checked = Boolean(settings.showEncouragement);
+      document.getElementById('setup-highlight-today').checked = Boolean(settings.highlightToday);
+      document.getElementById('setup-custom-habit-input').value = '';
+
+      renderExperienceCatalog();
+      renderSetupCustomTags();
+      toggleModal('experience-setup-modal', true);
+    }
+
+    function renderExperienceCatalog() {
+      const container = document.getElementById('habits-catalog-container');
+      container.innerHTML = '';
+
+      DEFAULT_HABITS.forEach((habitName, idx) => {
+        const label = document.createElement('label');
+        label.className = 'catalog-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = setupSelectedDefaults.has(habitName);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) setupSelectedDefaults.add(habitName);
+          else setupSelectedDefaults.delete(habitName);
+          updateSetupCounter();
+        });
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = `${idx + 1}. ${habitName}`;
+
+        label.appendChild(checkbox);
+        label.appendChild(textSpan);
+        container.appendChild(label);
+      });
+
+      updateSetupCounter();
+    }
+
+    function updateSetupCounter() {
+      const total = setupSelectedDefaults.size + setupCustomHabits.length;
+      const el = document.getElementById('setup-selected-count');
+      if (el) {
+        el.textContent = `${total} seleccionado${total === 1 ? '' : 's'} (${setupSelectedDefaults.size} de 100)`;
+      }
+    }
+
+    function renderSetupCustomTags() {
+      const box = document.getElementById('setup-custom-tags');
+      box.innerHTML = '';
+
+      setupCustomHabits.forEach((name, idx) => {
+        const tag = document.createElement('span');
+        tag.className = 'custom-tag';
+
+        const span = document.createElement('span');
+        span.textContent = name;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = '×';
+        removeBtn.setAttribute('aria-label', `Quitar ${name}`);
+        removeBtn.addEventListener('click', () => {
+          setupCustomHabits.splice(idx, 1);
+          renderSetupCustomTags();
+          updateSetupCounter();
+        });
+
+        tag.appendChild(span);
+        tag.appendChild(removeBtn);
+        box.appendChild(tag);
+      });
+    }
+
+    function saveExperienceSetup() {
+      const acc = setupAccountId ? db.accounts[setupAccountId] : getActiveAccount();
+      if (!acc) return;
+
+      const combinedHabits = [
+        ...Array.from(setupSelectedDefaults),
+        ...setupCustomHabits,
+      ];
+
+      acc.defaultHabits = combinedHabits;
+      acc.settings = {
+        markCycle: document.getElementById('setup-cycle-select').value === 'two' ? 'two' : 'three',
+        showEncouragement: Boolean(document.getElementById('setup-show-encouragement').checked),
+        highlightToday: Boolean(document.getElementById('setup-highlight-today').checked),
+      };
+
+      acc.months = acc.months || {};
+      acc.months[activeMonthKey] = {
+        habits: combinedHabits.map((name, idx) => ({
+          id: `h_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+        })),
+        marks: {},
+        sleep: {},
+        mood: {},
+      };
+
+      db.activeAccountId = acc.id;
+      saveDatabase();
+      toggleModal('experience-setup-modal', false);
+      renderAll();
+      showBanner(
+        `Experiencia configurada para "${acc.username}" (${combinedHabits.length} hábitos).`,
+        'success'
+      );
+    }
+
+    function openAccountsListModal() {
+      const container = document.getElementById('accounts-list-container');
+      container.innerHTML = '';
+      const ids = Object.keys(db.accounts);
+
+      if (ids.length === 0) {
+        const emptyMsg = document.createElement('p');
+        emptyMsg.className = 'section-subtitle';
+        emptyMsg.textContent = 'Todavía no hay cuentas locales creadas en este dispositivo.';
+        container.appendChild(emptyMsg);
+      } else {
+        ids.forEach((id) => {
+          const acc = db.accounts[id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'account-option-btn' + (id === db.activeAccountId ? ' is-active' : '');
+
+          const leftDiv = document.createElement('div');
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'account-option-name';
+          nameDiv.textContent = acc.username;
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'account-option-meta';
+          const hCount = Array.isArray(acc.defaultHabits) ? acc.defaultHabits.length : 0;
+          metaDiv.textContent = `${hCount} hábitos · ${acc.goal || '1% mejor cada día'}`;
+
+          leftDiv.appendChild(nameDiv);
+          leftDiv.appendChild(metaDiv);
+
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'account-option-meta';
+          badgeSpan.textContent = id === db.activeAccountId ? 'Activa' : 'Usar';
+
+          btn.appendChild(leftDiv);
+          btn.appendChild(badgeSpan);
+
+          btn.addEventListener('click', () => {
+            db.activeAccountId = id;
+            saveDatabase();
+            toggleModal('accounts-list-modal', false);
+            renderAll();
+            showBanner(`Cuenta activa: ${acc.username}`, 'info');
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      toggleModal('accounts-list-modal', true);
+    }
+
+    function deleteActiveAccount() {
+      const acc = getActiveAccount();
+      if (!acc) return;
+
+      const deletedName = acc.username;
+      delete db.accounts[acc.id];
+      const remainingIds = Object.keys(db.accounts);
+      db.activeAccountId = remainingIds.length > 0 ? remainingIds[0] : null;
+      saveDatabase();
+      renderAll();
+      showBanner(`Se eliminó la cuenta local "${deletedName}" de este dispositivo.`, 'info');
+    }
+
+    /* ========================================================================
+       Acciones de hábitos, sueño, estado de ánimo y compartir
+       ======================================================================== */
+    function addHabit(nameInput) {
+      const account = requireAccountOrPrompt('agregar hábitos');
+      if (!account) return;
+
+      const cleanName = (nameInput || '').trim();
+      if (!cleanName) {
+        showBanner('Escribí un nombre para el hábito.', 'warn');
+        return;
+      }
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      monthData.habits.push({
+        id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName,
+      });
+
+      if (!Array.isArray(account.defaultHabits)) account.defaultHabits = [];
+      if (!account.defaultHabits.includes(cleanName)) {
+        account.defaultHabits.push(cleanName);
+      }
+
+      saveDatabase();
+      renderAll();
+      showBanner(`Hábito "${cleanName}" agregado.`, 'success');
+    }
+
+    function deleteHabit(habitId) {
+      const account = requireAccountOrPrompt('eliminar hábitos');
+      if (!account) return;
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      monthData.habits = monthData.habits.filter((h) => h.id !== habitId);
+      if (monthData.marks && monthData.marks[habitId]) {
+        delete monthData.marks[habitId];
+      }
+
+      saveDatabase();
+      renderAll();
+      showBanner('Hábito eliminado del mes.', 'info');
+    }
+
+    function toggleHabitMark(habitId, day) {
+      const account = requireAccountOrPrompt('marcar tus hábitos diarios');
+      if (!account) return;
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      if (!monthData.marks) monthData.marks = {};
+      if (!monthData.marks[habitId]) monthData.marks[habitId] = {};
+
+      const current = monthData.marks[habitId][day] || null;
+      const cycle = (account.settings && account.settings.markCycle) || 'three';
+
+      if (cycle === 'two') {
+        if (current === null) monthData.marks[habitId][day] = 'done';
+        else delete monthData.marks[habitId][day];
+      } else {
+        if (current === null) {
+          monthData.marks[habitId][day] = 'done';
+        } else if (current === 'done') {
+          monthData.marks[habitId][day] = 'missed';
+        } else {
+          delete monthData.marks[habitId][day];
+        }
+      }
+
+      saveDatabase();
+      renderAll();
+    }
+
+    function openSleepModal() {
+      const account = requireAccountOrPrompt('registrar horas de sueño');
+      if (!account) return;
+
+      const daysInMonth = getDaysInMonth(activeMonthKey);
+      if (selectedSleepDay > daysInMonth) selectedSleepDay = 1;
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      renderDayPickerGrid('sleep-day-grid', daysInMonth, selectedSleepDay, (day) => {
+        selectedSleepDay = day;
+        syncSleepInputFromDay(monthData);
+        openSleepModal();
+      });
+      syncSleepInputFromDay(monthData);
+      toggleModal('sleep-modal', true);
+    }
+
+    function syncSleepInputFromDay(monthData) {
+      const val = monthData.sleep && monthData.sleep[selectedSleepDay] !== undefined
+        ? monthData.sleep[selectedSleepDay]
+        : '';
+      document.getElementById('sleep-hours-input').value = val;
+    }
+
+    function saveSleepEntry() {
+      const account = requireAccountOrPrompt('guardar horas de sueño');
+      if (!account) return;
+
+      const rawVal = document.getElementById('sleep-hours-input').value;
+      const hours = Number(rawVal);
+      if (rawVal === '' || Number.isNaN(hours) || hours < 0 || hours > 14) {
+        showBanner('Ingresá un número de horas válido entre 0 y 14.', 'warn');
+        return;
+      }
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      if (!monthData.sleep) monthData.sleep = {};
+      monthData.sleep[selectedSleepDay] = Math.round(hours * 10) / 10;
+
+      saveDatabase();
+      toggleModal('sleep-modal', false);
+      renderAll();
+      showBanner(`Sueño del día ${selectedSleepDay}: ${monthData.sleep[selectedSleepDay]} h.`, 'success');
+    }
+
+    function clearSleepEntry() {
+      const account = requireAccountOrPrompt('borrar registro de sueño');
+      if (!account) return;
+      const monthData = ensureMonthData(account, activeMonthKey);
+      if (monthData.sleep && monthData.sleep[selectedSleepDay] !== undefined) {
+        delete monthData.sleep[selectedSleepDay];
+        saveDatabase();
+        renderAll();
+        showBanner(`Se borró el sueño del día ${selectedSleepDay}.`, 'info');
+      }
+      toggleModal('sleep-modal', false);
+    }
+
+    function openMoodModal() {
+      const account = requireAccountOrPrompt('registrar tu estado de ánimo');
+      if (!account) return;
+
+      const daysInMonth = getDaysInMonth(activeMonthKey);
+      if (selectedMoodDay > daysInMonth) selectedMoodDay = 1;
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      if (monthData.mood && monthData.mood[selectedMoodDay]) {
+        selectedMoodValue = Number(monthData.mood[selectedMoodDay]);
+      }
+
+      renderDayPickerGrid('mood-day-grid', daysInMonth, selectedMoodDay, (day) => {
+        selectedMoodDay = day;
+        if (monthData.mood && monthData.mood[day]) {
+          selectedMoodValue = Number(monthData.mood[day]);
+        }
+        openMoodModal();
+      });
+
+      renderMoodChoices();
+      toggleModal('mood-modal', true);
+    }
+
+    function renderMoodChoices() {
+      const container = document.getElementById('mood-choices-grid');
+      container.innerHTML = '';
+
+      MOOD_LEVELS.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mood-choice-btn' + (selectedMoodValue === m.value ? ' is-selected' : '');
+        btn.innerHTML = `<span style="font-size:1.1rem;">${m.emoji}</span><span>${m.label}</span>`;
+        btn.addEventListener('click', () => {
+          selectedMoodValue = m.value;
+          renderMoodChoices();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function saveMoodEntry() {
+      const account = requireAccountOrPrompt('guardar tu estado de ánimo');
+      if (!account) return;
+
+      const monthData = ensureMonthData(account, activeMonthKey);
+      if (!monthData.mood) monthData.mood = {};
+      monthData.mood[selectedMoodDay] = selectedMoodValue;
+
+      saveDatabase();
+      toggleModal('mood-modal', false);
+      renderAll();
+      const moodObj = MOOD_LEVELS.find((item) => item.value === selectedMoodValue);
+      showBanner(`Ánimo del día ${selectedMoodDay}: ${moodObj ? moodObj.label : ''}.`, 'success');
+    }
+
+    function clearMoodEntry() {
+      const account = requireAccountOrPrompt('borrar estado de ánimo');
+      if (!account) return;
+      const monthData = ensureMonthData(account, activeMonthKey);
+      if (monthData.mood && monthData.mood[selectedMoodDay] !== undefined) {
+        delete monthData.mood[selectedMoodDay];
+        saveDatabase();
+        renderAll();
+        showBanner(`Se borró el ánimo del día ${selectedMoodDay}.`, 'info');
+      }
+      toggleModal('mood-modal', false);
+    }
+
+    function renderDayPickerGrid(containerId, daysCount, activeDay, onSelect) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = '';
+      for (let d = 1; d <= daysCount; d += 1) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'picker-cell-btn tabular-nums' + (d === activeDay ? ' is-selected' : '');
+        btn.textContent = String(d);
+        btn.addEventListener('click', () => onSelect(d));
+        grid.appendChild(btn);
+      }
+    }
+
+    function openMonthPickerModal() {
+      const [yStr, mStr] = activeMonthKey.split('-');
+      tempMonthNumber = Number(mStr) || 12;
+      document.getElementById('picker-year-input').value = yStr;
+      renderMonthPickerGrid();
+      toggleModal('month-picker-modal', true);
+    }
+
+    function renderMonthPickerGrid() {
+      const grid = document.getElementById('month-picker-grid');
+      grid.innerHTML = '';
+      MONTH_NAMES_ES.forEach((name, idx) => {
+        const monthNum = idx + 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'picker-cell-btn' + (monthNum === tempMonthNumber ? ' is-selected' : '');
+        btn.textContent = name.slice(0, 3);
+        btn.addEventListener('click', () => {
+          tempMonthNumber = monthNum;
+          renderMonthPickerGrid();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyMonthPicker() {
+      const yearVal = Number(document.getElementById('picker-year-input').value);
+      if (!yearVal || yearVal < 2020 || yearVal > 2099) {
+        showBanner('Elegí un año entre 2020 y 2099.', 'warn');
+        return;
+      }
+      activeMonthKey = `${yearVal}-${String(tempMonthNumber).padStart(2, '0')}`;
+      toggleModal('month-picker-modal', false);
+      renderAll();
+    }
+
+    function buildShareSummaryText() {
+      const account = getActiveAccount();
+      const monthData = account ? ensureMonthData(account, activeMonthKey) : getPreviewMonthData();
+      const stats = computeMonthStats(monthData);
+      const who = account ? account.username : 'Vista previa';
+      const title = formatMonthTitle(activeMonthKey, account ? account.goal : '1% mejor cada día');
+
+      const habitLines = (monthData.habits || []).slice(0, 8).map((h) => {
+        const dayMarks = (monthData.marks && monthData.marks[h.id]) || {};
+        const doneCount = Object.values(dayMarks).filter((v) => v === 'done').length;
+        return `• ${h.name}: ${doneCount} ✓`;
+      });
+
+      return [
+        `${title}`,
+        `Cuenta: ${who}`,
+        `Constancia: ${stats.rate}% (${stats.completed} hechos · ${stats.missed} no cumplidos)`,
+        habitLines.length ? `Hábitos:\n${habitLines.join('\n')}` : 'Sin hábitos cargados aún.',
+      ].join('\n\n');
+    }
+
+    function openShareModal() {
+      document.getElementById('share-preview-text').textContent = buildShareSummaryText();
+      toggleModal('share-progress-modal', true);
+    }
+
+    function copyShareText() {
+      const text = buildShareSummaryText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showBanner('Resumen copiado al portapapeles.', 'success'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showBanner('Resumen copiado al portapapeles.', 'success');
+      } catch (_) {
+        showBanner('No se pudo copiar automáticamente.', 'warn');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function triggerNativeShare() {
+      const text = buildShareSummaryText();
+      if (navigator.share) {
+        navigator.share({
+          title: 'Mis hábitos · 1% Mejor',
+          text,
+        }).catch(() => {});
+      } else {
+        copyShareText();
+      }
+    }
+
+    /* ========================================================================
+       Renderizado general y gráficos en canvas
+       ======================================================================== */
+    function renderAll() {
+      const account = getActiveAccount();
+      const monthData = account ? ensureMonthData(account, activeMonthKey) : getPreviewMonthData();
+      const env = detectEnvironmentInfo();
+      const stats = computeMonthStats(monthData);
+      const username = account ? account.username : null;
+
+      document.getElementById('region-clock-label').textContent = env.metaText;
+      document.getElementById('greeting-heading').textContent = buildGreeting(username, env.hour);
+
+      const encouragementEl = document.getElementById('encouragement-text');
+      const settings = account
+        ? { ...getDefaultSettings(), ...(account.settings || {}) }
+        : { showEncouragement: false };
+
+      if (username && settings.showEncouragement) {
+        encouragementEl.textContent = buildEncouragement(username, stats);
+        encouragementEl.classList.remove('hidden');
+      } else {
+        encouragementEl.textContent = '';
+        encouragementEl.classList.add('hidden');
+      }
+
+      document.getElementById('active-account-btn-label').textContent = account
+        ? account.username
+        : 'Sin cuenta';
+      document.getElementById('btn-delete-account').disabled = !account;
+
+      document.getElementById('month-section-title').textContent = formatMonthTitle(
+        activeMonthKey,
+        account ? account.goal : '1% mejor cada día'
+      );
+
+      document.getElementById('stat-completed').textContent = String(stats.completed);
+      document.getElementById('stat-missed').textContent = String(stats.missed);
+      document.getElementById('stat-rate').textContent = `${stats.rate}%`;
+      document.getElementById('stat-habits-count').textContent = String(stats.habitsCount);
+
+      renderHabitsMatrix(account, monthData);
+      renderSleepSummaryAndChart(monthData);
+      renderMoodSummaryAndChart(monthData);
+    }
+
+    function renderHabitsMatrix(account, monthData) {
+      const table = document.getElementById('habits-matrix');
+      table.innerHTML = '';
+
+      const daysCount = getDaysInMonth(activeMonthKey);
+      const settings = account
+        ? { ...getDefaultSettings(), ...(account.settings || {}) }
+        : getDefaultSettings();
+      const isCurrentMonth = activeMonthKey === getCurrentMonthKey();
+      const todayDay = getCurrentDayOfMonth();
+
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+
+      const habitTh = document.createElement('th');
+      habitTh.className = 'col-habit';
+      habitTh.textContent = 'Hábito';
+      headerRow.appendChild(habitTh);
+
+      for (let day = 1; day <= daysCount; day += 1) {
+        const th = document.createElement('th');
+        if (settings.highlightToday && isCurrentMonth && day === todayDay) {
+          th.classList.add('is-today');
+        }
+        th.textContent = String(day);
+        headerRow.appendChild(th);
+      }
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const habits = monthData.habits || [];
+
+      if (habits.length === 0) {
+        const emptyRow = document.createElement('tr');
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = daysCount + 1;
+        emptyCell.style.padding = '1.25rem';
+        emptyCell.style.color = '#737373';
+        emptyCell.textContent = account
+          ? 'No hay hábitos en este mes. Agregá uno arriba o abrí "Configurar".'
+          : 'Creá una cuenta local para empezar a marcar tus hábitos.';
+        emptyRow.appendChild(emptyCell);
+        tbody.appendChild(emptyRow);
+      } else {
+        habits.forEach((habit) => {
+          const row = document.createElement('tr');
+          const nameTd = document.createElement('td');
+          nameTd.className = 'col-habit';
+
+          const rowInner = document.createElement('div');
+          rowInner.className = 'habit-row-inner';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'habit-name-text';
+          nameSpan.textContent = habit.name;
+          nameSpan.title = habit.name;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'delete-habit-btn';
+          delBtn.textContent = '×';
+          delBtn.title = `Eliminar ${habit.name}`;
+          delBtn.addEventListener('click', () => deleteHabit(habit.id));
+
+          rowInner.appendChild(nameSpan);
+          rowInner.appendChild(delBtn);
+          nameTd.appendChild(rowInner);
+          row.appendChild(nameTd);
+
+          const habitMarks = (monthData.marks && monthData.marks[habit.id]) || {};
+
+          for (let day = 1; day <= daysCount; day += 1) {
+            const td = document.createElement('td');
+            const state = habitMarks[day] || null;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mark-btn';
+
+            if (settings.highlightToday && isCurrentMonth && day === todayDay) {
+              btn.classList.add('mark-today-ring');
+            }
+
+            if (state === 'done') {
+              btn.classList.add('mark-done');
+              btn.textContent = '✓';
+            } else if (state === 'missed') {
+              btn.classList.add('mark-missed');
+              btn.textContent = '✕';
+            } else {
+              btn.textContent = '·';
+            }
+
+            btn.addEventListener('click', () => toggleHabitMark(habit.id, day));
+            td.appendChild(btn);
+            row.appendChild(td);
+          }
+
+          tbody.appendChild(row);
+        });
+      }
+
+      table.appendChild(tbody);
+    }
+
+    function renderSleepSummaryAndChart(monthData) {
+      const sleepMap = monthData.sleep || {};
+      const daysCount = getDaysInMonth(activeMonthKey);
+      const entries = [];
+
+      for (let d = 1; d <= daysCount; d += 1) {
+        if (sleepMap[d] !== undefined && sleepMap[d] !== null && sleepMap[d] !== '') {
+          entries.push({ day: d, value: Number(sleepMap[d]) });
+        }
+      }
+
+      const chip = document.getElementById('sleep-summary-chip');
+      if (entries.length === 0) {
+        chip.textContent = 'Sin registros este mes';
+      } else {
+        const avg = (entries.reduce((s, item) => s + item.value, 0) / entries.length).toFixed(1);
+        chip.textContent = `Promedio: ${avg} h · ${entries.length} día${entries.length === 1 ? '' : 's'}`;
+      }
+
+      drawLineCanvas('sleep-chart', daysCount, entries, 0, 12, (v) => `${v}h`);
+    }
+
+    function renderMoodSummaryAndChart(monthData) {
+      const moodMap = monthData.mood || {};
+      const daysCount = getDaysInMonth(activeMonthKey);
+      const entries = [];
+
+      for (let d = 1; d <= daysCount; d += 1) {
+        if (moodMap[d] !== undefined && moodMap[d] !== null && moodMap[d] !== '') {
+          entries.push({ day: d, value: Number(moodMap[d]) });
+        }
+      }
+
+      const chip = document.getElementById('mood-summary-chip');
+      if (entries.length === 0) {
+        chip.textContent = 'Sin registros este mes';
+      } else {
+        const avgNum = entries.reduce((s, item) => s + item.value, 0) / entries.length;
+        const closest = MOOD_LEVELS.reduce((prev, curr) =>
+          Math.abs(curr.value - avgNum) < Math.abs(prev.value - avgNum) ? curr : prev
+        );
+        chip.textContent = `${closest.emoji} ${closest.label} (${avgNum.toFixed(1)}/5)`;
+      }
+
+      drawLineCanvas('mood-chart', daysCount, entries, 1, 5, (v) => {
+        const found = MOOD_LEVELS.find((m) => m.value === v);
+        return found ? found.emoji : String(v);
+      });
+    }
+
+    function drawLineCanvas(canvasId, daysCount, entries, minVal, maxVal, yLabelFormatter) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(260, rect.width || 420);
+      const height = Math.max(180, rect.height || 215);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 40;
+      const padRight = 14;
+      const padTop = 14;
+      const padBottom = 26;
+      const plotW = Math.max(40, width - padLeft - padRight);
+      const plotH = Math.max(40, height - padTop - padBottom);
+
+      ctx.strokeStyle = '#ecece6';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#737373';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const steps = maxVal - minVal;
+      for (let i = 0; i <= steps; i += 1) {
+        const val = minVal + i;
+        const ratio = steps > 0 ? i / steps : 0;
+        const y = padTop + plotH - ratio * plotH;
+
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillText(yLabelFormatter(val), padLeft - 7, y);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const stepDay = daysCount > 20 ? 5 : 3;
+      for (let d = 1; d <= daysCount; d += stepDay) {
+        const x = padLeft + ((d - 1) / Math.max(1, daysCount - 1)) * plotW;
+        ctx.fillText(String(d), x, padTop + plotH + 7);
+      }
+
+      if (entries.length === 0) return;
+
+      const sorted = [...entries].sort((a, b) => a.day - b.day);
+      const points = sorted.map((item) => {
+        const x = padLeft + ((item.day - 1) / Math.max(1, daysCount - 1)) * plotW;
+        const clamped = Math.max(minVal, Math.min(maxVal, item.value));
+        const norm = steps > 0 ? (clamped - minVal) / steps : 0.5;
+        const y = padTop + plotH - norm * plotH;
+        return { x, y };
+      });
+
+      ctx.strokeStyle = '#171717';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      points.forEach((pt) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#171717';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    /* ========================================================================
+       Eventos de interfaz
+       ======================================================================== */
+    function bindEvents() {
+      document.getElementById('btn-open-accounts-modal').addEventListener('click', openAccountsListModal);
+      document.getElementById('btn-close-accounts-modal').addEventListener('click', () => {
+        toggleModal('accounts-list-modal', false);
+      });
+      document.getElementById('btn-accounts-modal-new').addEventListener('click', () => {
+        toggleModal('accounts-list-modal', false);
+        toggleModal('create-account-modal', true);
+      });
+
+      document.getElementById('btn-open-create-account').addEventListener('click', () => {
+        toggleModal('create-account-modal', true);
+      });
+      document.getElementById('btn-close-create-modal').addEventListener('click', () => {
+        toggleModal('create-account-modal', false);
+      });
+      document.getElementById('btn-cancel-create-modal').addEventListener('click', () => {
+        toggleModal('create-account-modal', false);
+      });
+
+      document.getElementById('create-account-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const usernameVal = document.getElementById('username-input').value;
+        const goalVal = document.getElementById('account-goal-input').value;
+        document.getElementById('username-input').value = '';
+        document.getElementById('account-goal-input').value = '';
+        toggleModal('create-account-modal', false);
+        createLocalAccount(usernameVal, goalVal);
+      });
+
+      document.getElementById('btn-open-setup-current').addEventListener('click', () => {
+        openExperienceSetupModal(db.activeAccountId);
+      });
+      document.getElementById('btn-close-setup-modal').addEventListener('click', () => {
+        toggleModal('experience-setup-modal', false);
+      });
+      document.getElementById('btn-setup-select-first10').addEventListener('click', () => {
+        setupSelectedDefaults = new Set(DEFAULT_HABITS.slice(0, 10));
+        renderExperienceCatalog();
+      });
+      document.getElementById('btn-setup-clear-all').addEventListener('click', () => {
+        setupSelectedDefaults.clear();
+        setupCustomHabits = [];
+        renderExperienceCatalog();
+        renderSetupCustomTags();
+      });
+      document.getElementById('btn-setup-add-custom').addEventListener('click', () => {
+        const input = document.getElementById('setup-custom-habit-input');
+        const val = input.value.trim();
+        if (!val) return;
+        if (!setupCustomHabits.includes(val)) {
+          setupCustomHabits.push(val);
+          renderSetupCustomTags();
+          updateSetupCounter();
+        }
+        input.value = '';
+        input.focus();
+      });
+      document.getElementById('btn-save-experience-setup').addEventListener('click', saveExperienceSetup);
+
+      document.getElementById('btn-delete-account').addEventListener('click', deleteActiveAccount);
+
+      document.getElementById('btn-open-month-picker').addEventListener('click', openMonthPickerModal);
+      document.getElementById('btn-close-month-modal').addEventListener('click', () => {
+        toggleModal('month-picker-modal', false);
+      });
+      document.getElementById('btn-cancel-month-modal').addEventListener('click', () => {
+        toggleModal('month-picker-modal', false);
+      });
+      document.getElementById('btn-apply-month-modal').addEventListener('click', applyMonthPicker);
+      document.getElementById('btn-jump-today').addEventListener('click', () => {
+        activeMonthKey = getCurrentMonthKey();
+        renderAll();
+      });
+
+      document.getElementById('add-habit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-habit-input');
+        addHabit(input.value);
+        input.value = '';
+      });
+
+      document.getElementById('btn-open-sleep-modal').addEventListener('click', openSleepModal);
+      document.getElementById('btn-close-sleep-modal').addEventListener('click', () => {
+        toggleModal('sleep-modal', false);
+      });
+      document.getElementById('btn-save-sleep-day').addEventListener('click', saveSleepEntry);
+      document.getElementById('btn-clear-sleep-day').addEventListener('click', clearSleepEntry);
+
+      document.getElementById('btn-open-mood-modal').addEventListener('click', openMoodModal);
+      document.getElementById('btn-close-mood-modal').addEventListener('click', () => {
+        toggleModal('mood-modal', false);
+      });
+      document.getElementById('btn-save-mood-day').addEventListener('click', saveMoodEntry);
+      document.getElementById('btn-clear-mood-day').addEventListener('click', clearMoodEntry);
+
+      document.getElementById('btn-open-share-modal').addEventListener('click', openShareModal);
+      document.getElementById('btn-close-share-modal').addEventListener('click', () => {
+        toggleModal('share-progress-modal', false);
+      });
+      document.getElementById('btn-copy-share-text').addEventListener('click', copyShareText);
+      document.getElementById('btn-native-share').addEventListener('click', triggerNativeShare);
+
+      document.getElementById('btn-open-privacy-info').addEventListener('click', () => {
+        toggleModal('privacy-info-modal', true);
+      });
+      document.getElementById('btn-close-privacy-modal').addEventListener('click', () => {
+        toggleModal('privacy-info-modal', false);
+      });
+      document.getElementById('btn-ok-privacy-modal').addEventListener('click', () => {
+        toggleModal('privacy-info-modal', false);
+      });
+
+      window.addEventListener('resize', () => {
+        const account = getActiveAccount();
+        const monthData = account ? ensureMonthData(account, activeMonthKey) : getPreviewMonthData();
+        renderSleepSummaryAndChart(monthData);
+        renderMoodSummaryAndChart(monthData);
+      });
+    }
+
+    try {
+      bindEvents();
+      renderAll();
+    } catch (err) {
+      console.error('Error al iniciar la aplicación:', err);
+    }
+  </script>
+</body>
+</html>
